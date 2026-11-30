@@ -1,0 +1,17 @@
+#function to restrict dataset to four or any desired length of fu
+restrict_years <- function(data, days = 1461) {
+  data <- data %>%
+    arrange(unique_id, .imp, visit) %>%
+    group_by(unique_id, .imp) %>%
+    mutate(
+      remove = if_else(t_stop >= days, 1, 0),
+      remove_ind = max(remove) # make indicator for that individual that is filled for each row
+    ) %>%
+    filter(remove != 1) %>% #remove last row in which tstop > 1461
+    mutate(
+      last_row = is.na(lead(days_from_fdd)), #determine again what the last row is, now that some last rows after 4 years have been removed
+      t_stop = if_else(last_row & remove_ind == 1, days, t_stop) #if the last row has been removed (so remove_indicator is 1), and now is the last row, set to 1461
+    ) %>%
+    ungroup() %>%
+    select(-c(remove, remove_ind))
+}
