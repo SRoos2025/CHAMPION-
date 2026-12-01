@@ -251,24 +251,24 @@ cohort_hd <- cohort_hd %>%
   mutate(
     death_reason_cardiovasc = case_when(
       max(event_died, na.rm = TRUE) == 1 & 
-        str_detect(cod_icd10text[event_died == 1], "^I2[0-5]|^I[10-15]|^I3[0-9]|^I4[0-9]|^I5[0-2]|^I6[0-9]|^I7[0-9]|^G4[5-6]") ~ 1,
+        str_detect(cod_icd10text[event_died == 1], "^I10|^I13|^I15|^I6[0-9]|^I7[0-9]|^G4[5-6]") ~ 1,
       .default = NA
     ),
     death_reason_cardiovasc = max(death_reason_cardiovasc, na.rm = TRUE),
-    death_reason_cardiovasc = if_else(is.infinite(death_reason_cardiovasc), NA, death_reason_cardiovasc),
+    death_reason_cardiovasc = if_else(is.infinite(death_reason_cardiovasc), 0, death_reason_cardiovasc),
     death_reason_cardiac = case_when(
       max(event_died, na.rm = TRUE) == 1 & 
-        str_detect(cod_icd10text[event_died == 1], "^I1[0-15]|^I2[0-5]|^I3[0-9]|^I4[0-9]|^I5[0-2]") ~ 1,
+        str_detect(cod_icd10text[event_died == 1], "^I11|^I2[0-5]|^I3[0-9]|^I4[0-9]|^I5[0-2]") ~ 1,
       .default = NA
     ),
     death_reason_cardiac = max(death_reason_cardiac, na.rm = TRUE),
     death_reason_cardiac = if_else(is.infinite(death_reason_cardiac), 0, death_reason_cardiac),
     death_reason_infect_incl_covid = case_when(
-      str_detect(cod_icd10text[event_died == 1], "^A[0-9]|^B[0-9]|^U[07]|^J[0-22]") ~ 1,
+      str_detect(cod_icd10text[event_died == 1], "^A[0-9]|^B[0-9]|^U[07]|^J0[0-9]|^J1[0-9]|^J2[0-2]") ~ 1,
       .default = NA 
     ),
-    death_reason_infect_incl_covid = max(death_reason_infect_incl_covid, na.rm=TRUE),
-    death_reason_infect_incl_covid = if_else(is.infinite(death_reason_infect_incl_covid), NA, death_reason_infect_incl_covid),
+    death_reason_infect_incl_covid = max(death_reason_infect_incl_covid, na.rm = TRUE),
+    death_reason_infect_incl_covid = if_else(is.infinite(death_reason_infect_incl_covid), 0, death_reason_infect_incl_covid),
     death_reason_infect_excl_covid = case_when(
       str_detect(cod_icd10text[event_died == 1], "^A[0-9]|^B[0-9]|^J0[0-9]|^J1[0-9]|^J2[0-2]") ~ 1,
       .default = NA 
@@ -277,6 +277,7 @@ cohort_hd <- cohort_hd %>%
     death_reason_infect_excl_covid = if_else(is.infinite(death_reason_infect_incl_covid), 0, death_reason_infect_incl_covid)
   ) %>%
   ungroup()
+
 
 
 #descritpive statistics----
