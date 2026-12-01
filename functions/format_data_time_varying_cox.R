@@ -1,3 +1,7 @@
+#this function prepares data to fit a time varying cox model
+#we need intervals with at the end an indicator with 1 or 0 indicating if the outcome occurred at the end of this observation
+#at the end of the interval, censoring could also occur 
+#note  that censoring depends on the outcome, for hospitalization death is a competing risk included in censoring, etc.
 format_data_time_varying_cox <- function(data) {
   
   data <- data %>%
@@ -19,7 +23,7 @@ format_data_time_varying_cox <- function(data) {
         .default = 0), # for artificial censoring because of our treatment assignment
       death_outcome = case_when(
         last_row & current_cens_reason %in% c("death") ~ 1,
-        .default= 0
+        .default= 0 #indicator for the outcome of death
       ),
       death_cardiovasc_outcome = case_when(
         last_row & current_cens_reason %in% c("death") & death_reason_cardiovasc == 1  ~ 1,
@@ -37,7 +41,18 @@ format_data_time_varying_cox <- function(data) {
         last_row & current_cens_reason %in% c("death") & death_reason_infect_excl_covid == 1  ~ 1,
         .default= 0
       ),
-      unique_id = paste0(id, treatment_clone) #create a unique ID combining ID and treatmentclone
-    ) %>%
+      unique_id = paste0(id, treatment_clone), #create a unique ID combining ID and treatmentclone
+      inf_cens_cardiac_death = case_when( #for cardiac deaths, other deaths are also a competing risk
+        last_row & (current_cens_reason %in% c("withdrawal", "transplantation", "kidney function recovery") | (current_cens_reason == "death" &  death_reason_cardiac != 1))  ~ 1, #if cens reason is death and reason is not cardiac, it is a competing risk for cardiac death
+        .default = 0),
+      inf_cens_cardiovasc_death = case_when( #for cardiovasc deaths, other deaths are also a competing risk
+        last_row & (current_cens_reason %in% c("withdrawal", "transplantation", "kidney function recovery") | (current_cens_reason == "death" & death_reason_cardiovasc != 1))  ~ 1, #if cens reason is death and reason is not cardiac, it is a competing risk for cardiac death
+        .default = 0),
+      inf_cens_infect_incl_death = case_when( #for infection including covid deaths, other deaths are also a competing risk
+        last_row & (current_cens_reason %in% c("withdrawal", "transplantation", "kidney function recovery") | (current_cens_reason == "death" & death_reason_infect_incl_covid != 1))  ~ 1, #if cens reason is death and reason is not cardiac, it is a competing risk for cardiac death
+        .default = 0),
+      inf_cens_infect_excl_death = case_when( #for infection excluding covid deaths, other deaths are also a competing risk
+        last_row & (current_cens_reason %in% c("withdrawal", "transplantation", "kidney function recovery") | (current_cens_reason == "death" & death_reason_infect_excl_covid != 1))  ~ 1, #if cens reason is death and reason is not cardiac, it is a competing risk for cardiac death
+        .default = 0)) %>%
     ungroup()
 }
