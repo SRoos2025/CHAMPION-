@@ -1,0 +1,176 @@
+##load packages----
+pacman::p_load( "rio", #load data
+                "purrr", #data untangling
+                "magrittr", #efficient pipelines
+                "dplyr", #untangle data
+                "scales",
+                "tidyr",
+                "here", #to define path to extract and save files
+                "ggplot2",
+                "patchwork"
+)
+
+path <- "..."
+
+#load functions
+walk(list.files(paste0(path, "funs_datacleaning/")), \(x)source(paste0(path, "funs_datacleaning/", x)))
+
+load(paste0(path, "cohort_hdf_reduced.Rdata"))
+
+#we would like to descriptively see the convection volume in HDF clone over each visit, in conventional versus high volume strategy
+hdf_treat <- cohort_hdf_reduced %>%
+  filter(modality == 1) %>%
+  mutate(convect_vol = txt_substitution_volume + txt_ufv,
+         convect_vol = convect_vol/1000, #set to L
+         hdf_group = 0)#make identifier for normal volume strategy
+
+hdf_treat <- hdf_treat %>%
+  ungroup()%>%
+  filter(!is.na(convect_vol), !is.na(visit))
+
+#and now for the high volume strategy
+high <- cohort_hdf_reduced %>%
+  group_by(id) %>%
+  mutate(
+    remove = if_else(days_from_fdd > cens_time_high_convol, 1, 0)
+  ) %>%
+  ungroup() %>%
+  filter(remove != 1)
+
+high <- high %>%
+  filter(modality == 1) %>%
+  mutate(convect_vol = txt_substitution_volume + txt_ufv,
+         convect_vol = convect_vol/1000, #set to L
+         hdf_group = 1)#make identifier for high volume group
+
+high <- high %>%
+  ungroup()%>%
+  filter(!is.na(convect_vol), !is.na(visit))
+
+
+
+combine <- bind_rows(high, hdf_treat)
+
+combine <- combine %>%
+  mutate(
+    hdf_group = factor(hdf_group, levels = c(0, 1), labels = c("Standard HDF strategy", "High-volume HDF strategy")) #use factor instead of as.factor to determine labels ourselvels
+  )
+
+plots <- combine %>%
+  group_split(visit) %>%
+  lapply(function(d) {
+    
+    ggplot(d, aes(x = convect_vol, fill = hdf_group)) +
+      
+      geom_density(
+        aes(y = after_stat(density)),
+        binwidth = 1,
+        position = "identity",
+        alpha = 0.5,
+        colour = "white"
+      ) +
+      
+      geom_vline(
+        xintercept = 23,
+        linetype = "dashed",
+        colour = "red"
+      ) +
+      
+      scale_fill_manual(
+        values = c(
+          "High-volume HDF strategy" = "#FE6100",
+          "Standard HDF strategy" = "#648FFF"
+        )
+      ) +
+      
+      scale_x_continuous(
+        breaks = sort(unique(c(seq(0, 40, by = 5), 23))),
+        expand = expansion(mult = c(0, 0))
+      ) +
+      
+      scale_y_continuous(
+        expand = expansion(mult = c(0, 0.05))
+      ) +
+      coord_cartesian(
+        xlim = c(0, 40),
+        expand = FALSE
+      ) +
+      
+      ggh4x::facet_wrap2(
+        ~ factor(visit, levels = as.character(0:12)),
+        ncol = 3,
+        scales = "free_x",
+        axes = "all",
+        remove_labels = "y",
+        labeller = as_labeller(
+          c(
+            "0" = "Weighting moment 0 (day 0-13)",
+            "1" = "Weighting moment 1 (day 14-27)",
+            "2" = "Weighting moment 2 (day 28-41)",
+            "3" = "Weighting moment 3 (day 42-55)",
+            "4" = "Weighting moment 4 (day 56-69)",
+            "5" = "Weighting moment 5 (day 70-83)",
+            "6" = "Weighting moment 6 (day 84-90)",
+            "7" = "Weighting moment 7 (day 91-359)",
+            "8" = "Weighting moment 8 (day 360-719)",
+            "9" = "Weighting moment 9 (day 720-1079)",
+            "10" = "Weighting moment 10 (day 1080-1439)",
+            "11" = "Weighting moment 11 (day 1440-1799)",
+            "12" = "Weighting moment 12 (day 1800-1860)"
+          )
+        )
+      ) +
+      
+      labs(
+        x = "Convection Volume (L)",
+        y = "Density",
+        fill = NULL
+      ) +
+      
+      theme_minimal() +
+      
+      theme(
+        axis.text.y = element_blank(),
+        axis.ticks.y = element_blank(),
+        axis.title.y = element_text(),
+        legend.position = "bottom",
+        strip.text = element_text(size = 10)
+      )
+  })
+
+
+plot <- wrap_plots(plots, ncol = 3) +
+  plot_layout(guides = "collect") &
+  theme(legend.position = "bottom")
+
+plot
+
+ggsave("convection_densities.pdf", plot, width = 25, height = 22, dpi = 1200)
+
+
+convect_table <- combine %>%
+  mutate(
+    convect_category = if_else(
+      convect_vol >= 23,
+      "≥23 L",
+      "<23 L"
+    )
+  ) %>%
+  group_by(visit, hdf_group, convect_category) %>%
+  summarise(
+    n = n()
+  ) %>%
+  ungroup()%>%
+  group_by(visit, hdf_group) %>%
+  mutate(
+    percentage = n / sum(n) * 100
+  ) %>%
+  ungroup() %>%
+  select(visit, hdf_group, convect_category, n, percentage) %>%
+  pivot_wider(
+    names_from = convect_category,
+    values_from = c(n, percentage)
+  ) %>%
+  arrange(visit, hdf_group)
+
+print(convect_table)
