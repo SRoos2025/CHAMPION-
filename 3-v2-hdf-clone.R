@@ -332,14 +332,14 @@ cohort_hdf <- cohort_hdf %>%
   mutate(
     death_reason_cardiovasc = case_when(
       max(event_died, na.rm = TRUE) == 1 & 
-        str_detect(cod_icd10text[event_died == 1], "^I1[0-15]|^I6[0-9]|^I7[0-9]|^G4[5-6]") ~ 1,
+        str_detect(cod_icd10text[event_died == 1], "^I10|^I13|^I15|^I6[0-9]|^I7[0-9]|^G4[5-6]") ~ 1,
       .default = NA
     ),
     death_reason_cardiovasc = max(death_reason_cardiovasc, na.rm = TRUE),
     death_reason_cardiovasc = if_else(is.infinite(death_reason_cardiovasc), 0, death_reason_cardiovasc),
     death_reason_cardiac = case_when(
       max(event_died, na.rm = TRUE) == 1 & 
-        str_detect(cod_icd10text[event_died == 1], "^I1[0-15]|^I2[0-5]|^I3[0-9]|^I4[0-9]|^I5[0-2]") ~ 1,
+        str_detect(cod_icd10text[event_died == 1], "^I11|^I2[0-5]|^I3[0-9]|^I4[0-9]|^I5[0-2]") ~ 1,
       .default = NA
     ),
     death_reason_cardiac = max(death_reason_cardiac, na.rm = TRUE),
@@ -358,6 +358,7 @@ cohort_hdf <- cohort_hdf %>%
     death_reason_infect_excl_covid = if_else(is.infinite(death_reason_infect_incl_covid), 0, death_reason_infect_incl_covid)
   ) %>%
   ungroup()
+
 
 #save in between
 save(cohort_hdf, file = paste0(path, "cohort_hdf.Rdata"))
