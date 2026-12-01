@@ -1,3 +1,6 @@
+#display convection volumes
+#by S Roos 
+#last updated 01-12-2026
 ##load packages----
 pacman::p_load( "rio", #load data
                 "purrr", #data untangling
@@ -132,20 +135,23 @@ plots <- combine %>%
       theme(
         axis.text.y = element_blank(),
         axis.ticks.y = element_blank(),
-        axis.title.y = element_text(),
+        axis.title.y = element_text(size = 16),
+        axis.text.x = element_text(size = 15),
+        axis.title.x = element_text(size = 18),
         legend.position = "bottom",
-        strip.text = element_text(size = 10)
+        legend.text = element_text(size = 20),
+        strip.text = element_text(size = 18)
       )
   })
 
 
-plot <- wrap_plots(plots, ncol = 3) +
+plot <- wrap_plots(plots, ncol = 2) +
   plot_layout(guides = "collect") &
   theme(legend.position = "bottom")
 
 plot
 
-ggsave("convection_densities.pdf", plot, width = 25, height = 22, dpi = 1200)
+ggsave("convection_densities.pdf", plot, width = 25, height = 27, dpi = 1200)
 
 
 convect_table <- combine %>%
@@ -166,11 +172,11 @@ convect_table <- combine %>%
     percentage = n / sum(n) * 100
   ) %>%
   ungroup() %>%
-  select(visit, hdf_group, convect_category, n, percentage) %>%
+  select(visit, hdf_group, convect_category, percentage) %>%
   pivot_wider(
-    names_from = convect_category,
-    values_from = c(n, percentage)
+    names_from = c(hdf_group, convect_category),
+    values_from = c(percentage)
   ) %>%
-  arrange(visit, hdf_group)
+  arrange(visit)
 
 print(convect_table)
