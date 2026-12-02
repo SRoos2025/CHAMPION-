@@ -25,5 +25,7 @@ The following flow-chart is used, both for HD clone and HDF clone respectively (
 NOTE: we also select the covariates related to the dialysis treatments here. These are also used for the IPCW. We weight each 14 days within the grace period. Afterwards, each year. We assume that covariates measured at last 14 days ago are still relevant for the weighting. For example, if patient had dialysis with AV access 14 days before the weighting and afterwards it is always missing, this value is carried forwards. If the last value was longer ago, it has to be imputed (which will happen in script 11).
 
 **Script 4-hdf-labdata-ccw**
+In this script the laboratory covariates used for weighting are selected. The same as script 3 also applies for laboratory data, values within 14 days of the weighting are considered relevant, so if they are missing at the weighting moment the most recent lab data within 14 days before the weighting moment are carried forward. Otherwise they have to be imputed as well.
 
+**Script 5-v2-complete-cohort-hdf**
 
