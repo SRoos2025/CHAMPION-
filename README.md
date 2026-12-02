@@ -1,0 +1,12 @@
+The primary aim of this study is to evaluate whether high-volume hemodiafiltration reduces all-cause mortality. 
+The secondary aim is to assess cause-specific mortality. 
+Other aims include assessing all-cause and cause-specific hospitalizations, as well as cumulative length of hospital stay and the dose–response relationship between convection volume in hemodiafiltration and the outcomes.
+
+
+The studyprotocol for this study has been published and can be accessed: doi: 10.1186/s12882-026-05315-z
+There were some deviations to this protocol, which will be described in the supplemental of the final article.
+Here, the analytical steps of each script are summarized. Detailed annotations of how this is coded can be found in the scripts themselves.
+
+Clone-censor weight approach: 
+**Script 0-v2-datacleaning trialemulation**
+
