@@ -10,3 +10,8 @@ Here, the analytical steps of each script are summarized. Detailed annotations o
 Clone-censor weight approach: 
 **Script 0-v2-datacleaning trialemulation**
 In this script, the in- and exclusion criteria to derive the cohort are applied. Additionally, the dataset containing details about the dialysis treatments is combined with the data that contains events (deaths and hospitalizations). Cause specific hospitalizations are defined here according to the ICD codes. Vascular access is recoded as catheter (which can be 1 or 0 for AV access)
+
+**Script 1-v2-labdata-preparation**
+The goal of script is to select last lab measurement to add this to the created dataset in script 0, called combined mortality event. This is needed to define the time of censoring later (if no event happens, we take their last observed date, which can be a labaratory measurement, or any other contact moment). This will then be adminstrative censoring.
+
+**Script 2-v2-comorbid derivation**
