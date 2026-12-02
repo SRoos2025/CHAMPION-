@@ -40,5 +40,15 @@ These are the same as script 3-6 but now for HD clone/treatment strategy.
 **Script 11-v2-imputation**
 Missing covariates that are needed for the weighting are imputed longitudinally. See script for details, and which auxilliary covariates predictive for the missing values and the outcome, are used.
 NOTE: we only impute the clone of each ID with the longest follow-up. Both clones only differ in censor time and reason. Later we create a stacked database where both clones are combined. The clone with shorter follow-up can simply be created by cutting the rows beyond the censor time of that clone.
-NOTE: some patients do not have data on their first dialysis day (as we select patients within 14 days after dialysis initiation).
+NOTE: some patients do not have data on their first dialysis day (as we select patients within 14 days after dialysis initiation). This means they only have "visit/weighting moment" 1. However, this is also the data we assume for them for baseline. So for these cases, we duplicate visit 1 to visit 0. That is, for patients who initiated dialysis after day 0, but before day 14, we assume the same covariates for their day 0 (which is in our data unobserved for that individual).
+
+**Script 12-v2-ipcw**
+In this script, we start by preparing the dataset some more for IPCW. We create a database which is ready for time varying cox, so observation intervals with at the last row an indicator for their outcome which can be 0 or 1. We also make indicators for each row if artificial censoring for treatment strategy of informative censoring occured. NOTE: for cause specific outcomes such as cardiac mortality, other forms of mortality are competing risks for that event and should also be included in informative censoring for that outcome. 
+We perform different weighting strategies for each outcome, different approaches to reduce extreme weights. We add all these weights to the same dataset so we can easily inspect covariate balance in the next script, which weighting method has the best empirical balance.
+
+**Script 13-v2-inspection-weights**
+In this script we make love plots en density plots for each weighting method for each outcome so we can inspect which one reduces empirical balance best. NOTE: we do this on the first imputed set only but consequently for each method.
+
+**Script 14-v2-analysis-ccw-bootstrap**
+In this script we perform the cox models on the dataset with all the weights as created in 12, to determine the confidence interval we bootstrap the unweighted dataset. Within the bootstrap, this data is weighted again for each bootstrap. The 2.5% and 97.5% of all these new bootstrapped estimates is then our confidence interval. WE also calculate Restricted Mean Survival Time RMST and the survival curve data.
 
