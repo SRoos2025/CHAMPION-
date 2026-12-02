@@ -39,5 +39,6 @@ These are the same as script 3-6 but now for HD clone/treatment strategy.
 
 **Script 11-v2-imputation**
 Missing covariates that are needed for the weighting are imputed longitudinally. See script for details, and which auxilliary covariates predictive for the missing values and the outcome, are used.
-
+NOTE: we only impute the clone of each ID with the longest follow-up. Both clones only differ in censor time and reason. Later we create a stacked database where both clones are combined. The clone with shorter follow-up can simply be created by cutting the rows beyond the censor time of that clone.
+NOTE: some patients do not have data on their first dialysis day (as we select patients within 14 days after dialysis initiation).
 
