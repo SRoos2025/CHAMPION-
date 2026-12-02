@@ -47,7 +47,7 @@ In this script, we start by preparing the dataset some more for IPCW. We create 
 We perform different weighting strategies for each outcome, different approaches to reduce extreme weights. We add all these weights to the same dataset so we can easily inspect covariate balance in the next script, which weighting method has the best empirical balance.
 
 **Script 13-v2-inspection-weights**
-In this script we make love plots en density plots for each weighting method for each outcome so we can inspect which one reduces empirical balance best. NOTE: we do this on the first imputed set only but consequently for each method.
+In this script we make love plots en density plots for each weighting method for each outcome so we can inspect which one gives empirical balance best. NOTE: we do this on the first imputed set only but consequently for each method.
 
 **Script 14-v2-analysis-ccw-bootstrap**
 In this script we perform the cox models on the dataset with all the weights as created in 12, to determine the confidence interval we bootstrap the unweighted dataset. Within the bootstrap, this data is weighted again for each bootstrap. The 2.5% and 97.5% of all these new bootstrapped estimates is then our confidence interval. WE also calculate Restricted Mean Survival Time RMST and the survival curve data.
