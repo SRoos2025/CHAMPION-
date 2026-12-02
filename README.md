@@ -31,3 +31,13 @@ In this script the laboratory covariates used for weighting are selected. The sa
 This is a short script. Goal is simply to combine dialysis data from script 3 for hdf clone with lab data as created in script 4 for hdf clone
 
 **Script 6-v2-hospdays-hdf**
+The goal is to add total days of hospitalization (hospitalizations that occur BEFORE censoring takes place for HDF clone).
+NOTE: it can occur that a hospitalization starts before the time of censoring but it continues until after the censor time. In that case, to determine the length, we take the start of the hospitalization until the censor time as the total length. We expect all hospitalizations to be registered and set them to 0 if they are all missing. This is not imputed.
+
+**Script 7-v2-HD-clone until 10-v2hospdays-HD**
+These are the same as script 3-6 but now for HD clone/treatment strategy.
+
+**Script 11-v2-imputation**
+Missing covariates that are needed for the weighting are imputed longitudinally. See script for details, and which auxilliary covariates predictive for the missing values and the outcome, are used.
+
+
