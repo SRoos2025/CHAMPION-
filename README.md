@@ -15,3 +15,10 @@ In this script, the in- and exclusion criteria to derive the cohort are applied.
 The goal of script is to select last lab measurement to add this to the created dataset in script 0, called combined mortality event. This is needed to define the time of censoring later (if no event happens, we take their last observed date, which can be a labaratory measurement, or any other contact moment). This will then be adminstrative censoring.
 
 **Script 2-v2-comorbid derivation**
+The goal of script is to get the baseline Charlson comorbidity Index (CCI) as a time-fixed confounder for the weighting procedure. It is also displayed in the baseline characteristics table. This has to be calculated from the comorbidity dataset containing ICD 10 codes and their timing. Each comorbidity before the first dialysis day or noted within maximum 5 days after dialysis initiation is considered baseline comorbidity. We also define the cause of kidney failure for the baseline table and we make a categorical variable for eduction. The cause of kidney failure will only be used for the baseline table.
+
+**Script 3-v2-hdf-clone**
+In this script the censor time and censoring reason are defined for both the standard HDF and the high volume HDF strategy.
+The following flow-chart is used, both for HD clone and HDF clone respectively:
+<img width="795" height="347" alt="image" src="https://github.com/user-attachments/assets/1bb8f970-bc80-4fc6-8d78-12398bbb3f7c" />
+
