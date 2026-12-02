@@ -18,7 +18,12 @@ The goal of script is to select last lab measurement to add this to the created 
 The goal of script is to get the baseline Charlson comorbidity Index (CCI) as a time-fixed confounder for the weighting procedure. It is also displayed in the baseline characteristics table. This has to be calculated from the comorbidity dataset containing ICD 10 codes and their timing. Each comorbidity before the first dialysis day or noted within maximum 5 days after dialysis initiation is considered baseline comorbidity. We also define the cause of kidney failure for the baseline table and we make a categorical variable for eduction. The cause of kidney failure will only be used for the baseline table.
 
 **Script 3-v2-hdf-clone**
-In this script the censor time and censoring reason are defined for both the standard HDF and the high volume HDF strategy.
-The following flow-chart is used, both for HD clone and HDF clone respectively:
+In this script the censor time and censoring reason are defined for both the standard HDF and the high volume HDF strategy. Additionally, the cause specific mortality is defined here based on ICD codes.
+The following flow-chart is used, both for HD clone and HDF clone respectively (click on the image for a higher resolution):
 <img width="795" height="347" alt="image" src="https://github.com/user-attachments/assets/1bb8f970-bc80-4fc6-8d78-12398bbb3f7c" />
+
+NOTE: we also select the covariates related to the dialysis treatments here. These are also used for the IPCW. We weight each 14 days within the grace period. Afterwards, each year. We assume that covariates measured at last 14 days ago are still relevant for the weighting. For example, if patient had dialysis with AV access 14 days before the weighting and afterwards it is always missing, this value is carried forwards. If the last value was longer ago, it has to be imputed (which will happen in script 11).
+
+**Script 4-hdf-labdata-ccw**
+
 
