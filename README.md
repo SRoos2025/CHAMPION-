@@ -9,4 +9,4 @@ Here, the analytical steps of each script are summarized. Detailed annotations o
 
 Clone-censor weight approach: 
 **Script 0-v2-datacleaning trialemulation**
-
+In this script, the in- and exclusion criteria to derive the cohort are applied. Additionally, the dataset containing details about the dialysis treatments is combined with the data that contains events (deaths and hospitalizations). 
