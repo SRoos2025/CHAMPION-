@@ -9,4 +9,4 @@ Here, the analytical steps of each script are summarized. Detailed annotations o
 
 Clone-censor weight approach: 
 **Script 0-v2-datacleaning trialemulation**
-In this script, the in- and exclusion criteria to derive the cohort are applied. Additionally, the dataset containing details about the dialysis treatments is combined with the data that contains events (deaths and hospitalizations). 
+In this script, the in- and exclusion criteria to derive the cohort are applied. Additionally, the dataset containing details about the dialysis treatments is combined with the data that contains events (deaths and hospitalizations). Cause specific hospitalizations are defined here according to the ICD codes. Vascular access is recoded as catheter (which can be 1 or 0 for AV access)
