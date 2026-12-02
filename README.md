@@ -28,4 +28,6 @@ NOTE: we also select the covariates related to the dialysis treatments here. The
 In this script the laboratory covariates used for weighting are selected. The same as script 3 also applies for laboratory data, values within 14 days of the weighting are considered relevant, so if they are missing at the weighting moment the most recent lab data within 14 days before the weighting moment are carried forward. Otherwise they have to be imputed as well.
 
 **Script 5-v2-complete-cohort-hdf**
+This is a short script. Goal is simply to combine dialysis data from script 3 for hdf clone with lab data as created in script 4 for hdf clone
 
+**Script 6-v2-hospdays-hdf**
