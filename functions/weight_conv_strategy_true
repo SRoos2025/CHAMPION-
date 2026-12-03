@@ -1,6 +1,6 @@
-#weighting function for conventional strategy (not high-volume), mortality outcome
+#weighting function for crude weights
 #specify imps before !
-weight_conv_strategy_true <- function(data = data, outcome_inf = "inf_cens == 0", cens_var = "inf_cens") {
+weight_strategy_crude <- function(data = data, outcome_inf = "inf_cens == 0", cens_var = "inf_cens", ident = "boot_unique_id") {
   
   visits <-  0:12 
   fit_list <- map(imps, ~glm_for_weighting(i = .x, data = data, visits = visits, outcome = outcome_inf))
@@ -12,7 +12,7 @@ weight_conv_strategy_true <- function(data = data, outcome_inf = "inf_cens == 0"
   #predict propensity scores
   ps_list <- map(imps, ~predict_weight(i= .x, visits = visits, data = data, fit_list = fit_list)) #predict propensity scores for each imputation and put in list
   ps_list <- bind_rows(ps_list) %>% #turn back to dataframe
-    select(c(unique_id, visit, .imp, ps)) #select unique id instead of id so it can be matched later on
+    select(c(.data[[ident]], visit, .imp, ps)) #select unique id instead of id so it can be matched later on
   rm(fit_list) #remove to clean working space
   gc()
   
@@ -28,7 +28,7 @@ weight_conv_strategy_true <- function(data = data, outcome_inf = "inf_cens == 0"
   ps_list_art <- map(imps, ~predict_weight_art(i = .x, visits = visits, data = data, fit_list_art = fit_list_art))
   ps_list_art <- bind_rows(ps_list_art) %>%
     mutate(ps_art = ps) %>%
-    select(c(unique_id, visit, .imp, ps_art))
+    select(c(.data[[ident]], visit, .imp, ps_art))
   rm(fit_list_art) #create workingspace
   gc()
   
@@ -38,13 +38,13 @@ weight_conv_strategy_true <- function(data = data, outcome_inf = "inf_cens == 0"
   #we can all left join these to data_unweighted
   for(i in objects) {
     data %<>%
-      left_join(get(i), by = c("unique_id", ".imp", "visit"))
+      left_join(get(i), by = c(ident, ".imp", "visit"))
   }
   
   data_ps <- data
   
   data_ps %<>%
-    group_by(unique_id, .imp) %>%
+    group_by(.data[[ident]], .imp) %>%
     mutate(
       ipcw_inf_cens_true = case_when(
         .data[[cens_var]] == 1 ~ 1/ (1- ps),
