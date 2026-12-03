@@ -1,6 +1,6 @@
-#weighting function for conventional strategy (not high-volume), mortality outcome, pooled over all visits
+#weighting function  pooled over all visits
 #specify imps before !
-weight_mortality_conv_strategy_pool <- function(data = data, outcome_inf = "inf_cens == 0", cens_var = "inf_cens", ident = "boot_unique_id") {
+weight_strategy_pool <- function(data = data, outcome_inf = "inf_cens == 0", cens_var = "inf_cens", ident = "boot_unique_id") {
   
   fit_list_pool <- map(imps, ~glm_for_weighting_allvisits(i = .x, data = data, outcome = outcome_inf))
   
