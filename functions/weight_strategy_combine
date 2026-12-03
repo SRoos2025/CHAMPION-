@@ -1,6 +1,6 @@
-#weighting function for conventional strategy (not high-volume), mortality outcome, combined censoring
+#weighting function for  combined censoring
 #specify imps before !
-weight_mortality_conv_strategy_combine <- function(data = data, inf = "inf_cens", ident = "boot_unique_id") {
+weight_strategy_combine <- function(data = data, inf = "inf_cens", ident = "boot_unique_id") {
   data %<>%
     mutate(
       cens_combine = if_else(.data[[inf]] == 1 | art_cens == 1, 1, 0) #combined censoring if either informative or censoring is one at that row
