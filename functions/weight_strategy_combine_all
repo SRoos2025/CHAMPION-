@@ -1,6 +1,6 @@
-#weighting function for conventional strategy (not high-volume), mortality outcome, combined censoring and pool visits
+#weighting function combined censoring and pool visits
 #specify imps before !
-weight_mortality_conv_strategy_combine_all <- function(data = data_ps) {
+weight_strategy_combine_all <- function(data = data_ps) {
   
   fit_comb_all <- map(imps, ~glm_comb_everything(i = .x, data = data, outcome = "cens_combine == 0"))
   names(fit_comb_all) <- paste0("imp_", imps)
