@@ -1,4 +1,5 @@
 #function to get the mean rmst of both hdf and hd within all the 10 imputations within each bootstrap
+#NOTE fit_tmp has to be defined, for example in extract_boot_rmst we define fit_tmp
 get_rmst <- function(fit_tmp = fit_tmp){
   
 rmst_hd <- mean(sapply(1:10, \(x){ #take the mean of this function for each imputation
