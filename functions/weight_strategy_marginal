@@ -1,5 +1,5 @@
-#weighting function for conventional strategy (not high-volume), mortality outcome, stabilized with marginal probability of censoring
-weight_mortality_conv_strategy_marginal <- function(data = data, outcome_inf = "inf_cens == 0", cens_var = "inf_cens", ident = "boot_unique_id") {
+#weighting function  stabilized with marginal probability of censoring
+weight_strategy_marginal <- function(data = data, outcome_inf = "inf_cens == 0", cens_var = "inf_cens", ident = "boot_unique_id") {
   
   visits <-  0:12 
   
