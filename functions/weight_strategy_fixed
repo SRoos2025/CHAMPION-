@@ -1,5 +1,5 @@
-#weighting function for conventional strategy (not high-volume), mortality outcome, stabilized using time fixed covariates
-weight_mortality_conv_strategy_fixed <- function(data = data, outcome_inf = "inf_cens == 0", cens_var = "inf_cens", ident = "boot_unique_id") {
+#weighting function stabilized using time fixed covariates
+weight_strategy_fixed <- function(data = data, outcome_inf = "inf_cens == 0", cens_var = "inf_cens", ident = "boot_unique_id") {
   
   visits <- 0:12
   fixed_fit <- map(imps, ~glm_fixed(i = .x, visits = visits, data = data, outcome = outcome_inf))
