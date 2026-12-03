@@ -4,5 +4,5 @@ cox_restrict <- function(data, days = 1096, ipcw = "combined_true_weights_cumpro
   data <- restrict_years(data = data, days = days)
   mean(do.call("c", lapply(1:10, \(x){
     fit <- cox_hosp_boot(filter(data, .imp == x), ipcw = ipcw)
-    return(exp(fit$coefficients[["treatment_clonehdf"]]))}))) #1.02 is 2 year all cause hospitaliazation hazard for normal HDF strategy
+    return(exp(fit$coefficients[["treatment_clonehdf"]]))}))) 
 }
