@@ -52,3 +52,7 @@ In this script we make love plots en density plots for each weighting method for
 **Script 14-v2-analysis-ccw-bootstrap**
 In this script we perform the cox models on the dataset with all the weights as created in 12, to determine the confidence interval we bootstrap the unweighted dataset. Within the bootstrap, this data is weighted again for each bootstrap. The 2.5% and 97.5% of all these new bootstrapped estimates is then our confidence interval. WE also calculate Restricted Mean Survival Time RMST and the survival curve data.
 
+**Weighting results**
+In this folder, the weighting results can be downloaded as a zipfile for the outcomes not included in the supplemental file of the final publication. 
+Under both standard and high volume, we can find mortality and hospitalization with the respective zipfiles.
+
