@@ -1,0 +1,22 @@
+-Crude weights
+plot_true_cens_high.pdf = Covariate balance with separate models for informative and artificial censoring for mortality outcomes with high-volume HDF strategy,  and crude weights showing differences between informatively and artificially censored and uncensored individuals
+plot_true_treat_high.pdf = Covariate balance with separate models for informative and artificial censoring for mortality outcomes with high-volume HDF strategy,  and crude weights showing differences between HDF and HD
+distr_true_high.pdf = Diagnostic density plots with separate models for informative censoring for mortality outcomes with high-volume HDF strategy, and crude weights showing differences between informatively censored and uncensored individuals
+distr_true_art_high.pdf = Diagnostic density plots with separate models for artificial censoring for high-volume HDF strategy, and crude weights showing differences between artificially censored and uncensored individuals
+
+-Weights stabilized with marginal probability
+plot_stab_cens_high.pdf = Covariate balance with separate models for informative and artificial censoring for mortality outcomes with high-volume HDF strategy,  and weights stabilized with marginal probability, showing differences between informatively and artificially censored and uncensored individuals
+plot_stab_treat_high.pdf = Covariate balance with separate models for informative and artificial censoring for mortality outcomes with high-volume HDF strategy,  and weights stabilized with marginal probability, showing differences between HDF and HD
+distr_stab_high.pdf = Diagnostic density plots with separate models for informative censoring for mortality outcomes with high-volume HDF strategy, and weights stabilized with marginal probability showing differences between informatively censored and uncensored individuals
+distr_stab_art_high.pdf = Diagnostic density plots with separate models for artificial censoring with high-volume HDF strategy, and weights stabilized with marginal probability showing differences between artificially censored and uncensored individuals
+
+-Weights stabilized with time-fixed covariates
+Plot_fixed_cens_high.pdf = Covariate balance with separate models for informative and artificial censoring for mortality outcomes with high-volume HDF strategy,  and weights stabilized with time-fixed covariates, showing differences between informatively and artificially censored and uncensored individuals
+Plot_fixed_treat_high.pdf = Covariate balance with separate models for informative and artificial censoring for mortality outcomes with high-volume HDF strategy,  and weights stabilized with time-fixed covariates, showing differences between HDF and HD
+Distr_fixed_high.pdf = Diagnostic density plots with separate models for informative censoring for mortality outcomes with high-volume HDF strategy, and weights stabilized with time-varying covariates showing differences between informatively censored and uncensored individuals
+Distr_fixed_art_high.pdf = Diagnostic density plots with separate models for artificial censoring with high-volume HDF strategy, and weights stabilized with marginal probability showing differences between artificially censored and uncensored individuals
+
+-Weights combining informative and artifical censoring and stabilized with marginal probability
+Plot_combine_cens_inf_high.pdf = Covariate balance with informative and artificial censoring combined for mortality outcomes with high-volume HDF strategy,  and weights stabilized with marginal probability, showing differences between informatively and artificially censored and uncensored individuals
+Plot_combine_treat_high.pdf = Covariate balance with informative and artificial censoring combined for mortality outcomes with high-volume HDF strategy,  and weights stabilized with marginal probability showing differences between HDF and HD
+Distr_combine_high.pdf = Diagnostic density plots with informative and artificial censoring combined for mortality outcomes with high-volume HDF strategy, and weights stabilized with marginal probability showing differences between informatively and artificially censored and uncensored individuals
