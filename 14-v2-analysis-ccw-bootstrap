@@ -1,6 +1,6 @@
 #analysis script
 #by S. Roos
-#last updated on 18-09-2026
+#last updated on 04-12-2026
 #we use the data with both clones and only imputed data ranging from .imp 1 to .imp 10, including all types of weights as created in 12-v2-ipcw
 #0. set up----
 ##load packages----
