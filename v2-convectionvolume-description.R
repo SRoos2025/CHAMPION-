@@ -1,6 +1,5 @@
-#display convection volumes
-#by S Roos 
-#last updated 01-12-2026
+#show convection volumes descriptively
+#last updated 08-12-2026
 ##load packages----
 pacman::p_load( "rio", #load data
                 "purrr", #data untangling
@@ -24,12 +23,12 @@ load(paste0(path, "cohort_hdf_reduced.Rdata"))
 hdf_treat <- cohort_hdf_reduced %>%
   filter(modality == 1) %>%
   mutate(convect_vol = txt_substitution_volume + txt_ufv,
-         convect_vol = convect_vol/1000, #set to L
          hdf_group = 0)#make identifier for normal volume strategy
 
 hdf_treat <- hdf_treat %>%
   ungroup()%>%
-  filter(!is.na(convect_vol), !is.na(visit))
+  filter(!is.na(convect_vol), !is.na(visit)) %>%
+  filter(txt_pre_post_dilution == "Post") #only the post dilution treatments
 
 #and now for the high volume strategy
 high <- cohort_hdf_reduced %>%
@@ -38,12 +37,11 @@ high <- cohort_hdf_reduced %>%
     remove = if_else(days_from_fdd > cens_time_high_convol, 1, 0)
   ) %>%
   ungroup() %>%
-  filter(remove != 1)
+  filter(remove != 1 & txt_pre_post_dilution == "Post")
 
 high <- high %>%
   filter(modality == 1) %>%
   mutate(convect_vol = txt_substitution_volume + txt_ufv,
-         convect_vol = convect_vol/1000, #set to L
          hdf_group = 1)#make identifier for high volume group
 
 high <- high %>%
@@ -56,7 +54,7 @@ combine <- bind_rows(high, hdf_treat)
 
 combine <- combine %>%
   mutate(
-    hdf_group = factor(hdf_group, levels = c(0, 1), labels = c("Standard HDF strategy", "High-volume HDF strategy")) #use factor instead of as.factor to determine labels ourselvels
+    hdf_group = factor(hdf_group, levels = c(0, 1), labels = c("Post dilution treatments in HDF strategy", "Post dilution treatments in High-volume HDF strategy")) #use factor instead of as.factor to determine labels ourselvels
   )
 
 plots <- combine %>%
@@ -81,8 +79,8 @@ plots <- combine %>%
       
       scale_fill_manual(
         values = c(
-          "High-volume HDF strategy" = "#FE6100",
-          "Standard HDF strategy" = "#648FFF"
+         "Post dilution treatments in High-volume HDF strategy" = "#FE6100",
+         "Post dilution treatments in HDF strategy" = "#648FFF"
         )
       ) +
       
@@ -157,7 +155,7 @@ ggsave("convection_densities.pdf", plot, width = 25, height = 27, dpi = 1200)
 convect_table <- combine %>%
   mutate(
     convect_category = if_else(
-      convect_vol >= 23,
+      convect_vol >= 23 & txt_pre_post_dilution == "Post", 
       "≥23 L",
       "<23 L"
     )
@@ -177,6 +175,7 @@ convect_table <- combine %>%
     names_from = c(hdf_group, convect_category),
     values_from = c(percentage)
   ) %>%
-  arrange(visit)
+  arrange(visit) %>%
+  select(c("High-volume HDF strategy_≥23 L", "Standard HDF strategy_≥23 L"))
 
 print(convect_table)
