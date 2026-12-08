@@ -9,7 +9,13 @@ pacman::p_load( "rio", #load data
                 "tidyr",
                 "here", #to define path to extract and save files
                 "ggplot2",
-                "patchwork"
+                "patchwork",
+                "eurostat",
+                "leaflet",
+                "sf",
+                "cowplot",
+                "ggthemes",
+                "rnaturalearth"
 )
 
 path <- "..."
@@ -179,3 +185,53 @@ convect_table <- combine %>%
   select(c("High-volume HDF strategy_≥23 L", "Standard HDF strategy_≥23 L"))
 
 print(convect_table)
+
+
+#we would also like a country heatmap
+distr <- cohort_hdf_reduced %>%
+  group_by(id)%>%
+  slice_head(n =1)%>% #make sure one row per individual
+  select(id, country) #keep only ids and country
+
+distr %<>%
+  group_by(country) %>%
+  summarise(unique_id = n_distinct(id)) #count the amount of unique ids per country
+
+distr %<>%
+  mutate(
+    #rename serbia to match the world map database
+   country = if_else(country == "Serbia", "Republic of Serbia", country),
+   country = if_else(country == "Slovak Republic", "Slovakia", country))
+ 
+ distr <- rename(distr, sovereignt= country) #rename country to soverignt to match name in world dataset
+
+ #we also need Russia so we use rnaturalearth package: https://stackoverflow.com/questions/75556807/how-to-create-a-map-of-europe-with-the-european-part-of-russia-included-in-r
+world <- ne_countries(scale = 50, returnclass = 'sf') #get world dataset
+
+world <- left_join(world, distr, by = "sovereignt") # add our sum of patients per country to world map dataset
+
+
+ibm <- c("#FFB000", "#FE6100","#DC267F") #define IBM colourpalette, colourblind friendly https://www.color-hex.com/color-palette/1044488
+ibm_pal <- gradient_n_pal(ibm) #make gradient (scales package required)
+
+plot3 <- ggplot(world) +
+  labs(title = "Geographical distribution of included patients") +
+  geom_sf(aes(fill = unique_id), color = "black") +
+  coord_sf(crs = st_crs(3035),
+           xlim = c(2000000, 6200000),
+           ylim = c(1500000, 5500000)) + #zoom in on relevent geographical region
+  scale_fill_gradientn(
+    colours = ibm_pal(seq(0, 1, length.out = 100)),
+    na.value = "white", #make countries without patients included white
+    name = "Number of included patients (N)",
+    labels = label_comma()
+  ) +
+  theme_void() +  #do not add coordinates
+  theme(
+    title = element_text(size =22),
+    legend.text = element_text(size = 22)
+  )
+
+plot3
+
+ggsave("worldmap.pdf", plot3, width = 25, height = 27, dpi = 1200)
