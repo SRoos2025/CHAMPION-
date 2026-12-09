@@ -1,0 +1,19 @@
+#we calculate the confidence intervals of the fits by extracting the 2.5% and 97.5% quantile of all the 100 bootstraps
+conf_int_fit <- function(path = path){
+  
+  #create list of dataframes containing rmst_hd and rmst_hdf one for each of the 100 bootstraps
+  list_fits <- extract_boot_surv(b = 100, path)
+  
+  df <- bind_rows(list_fits) #convert list back to dataframe # now we have 100 estimates per time point
+  
+  df <- df %>%
+    group_by(strata, time) %>%
+    summarise(
+      lower = quantile(surv_pooled, 0.025),
+      upper = quantile(surv_pooled, 0.975)
+    )%>%
+    ungroup()
+
+  
+  return(df)
+}
