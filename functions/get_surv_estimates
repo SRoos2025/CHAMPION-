@@ -2,14 +2,13 @@
 get_surv_estimates <- function(fit_tmp = fit_tmp){
     
     # Extract estimates from all imputations
-    surv_all <- map_dfr(seq_along(fit_tmp), \(x) {
+    surv_all <- map_dfr(seq_along(fit_tmp), \(x) { #with map_df we immediately set it to a dataframe #with seqa long we Generate a sequence from 1 to the length of the object passed (in this case 10, 10 imputed sets).
       
       summary(fit_tmp[[x]], data.frame = TRUE) %>%
         select(time, surv, strata) %>%
         mutate(
           surv_trans = clogloglink(surv), #make complementary log log transformatin as survival probbility is not normally distributed which is needed for rubin's rules
           #see also https://towardsdatascience.com/a-gentle-introduction-to-complementary-log-log-regression-8ac3c5c1cd83/ by Akif Mustafa
-          imp = x
         )
     })
     
