@@ -1,0 +1,31 @@
+#function to extract data from risk table even if values are not available for that timepoint
+#we extract the closest value before that timepoint for each stratum
+dat_time_table <- function(data, x_breaks) { #define x_breaks beforehand, corresponding to x-axis of survival plot #data = total risktable as extracted from a summary fit
+  
+  dat_rtab <- bind_rows(lapply(unique(data$strata), \(x){ #for each stratum we want to filter and #we want to extract timestamps closest to x_break for each 6 months for both strata
+    
+    dat_stratum <- filter(data, strata == x) %>% #filter the stratum
+      arrange(time)
+    
+    #first we get time 0, this is not in the risk table, for both strata this is 32653
+    dat_spine <- dat_stratum %>%
+      select(c(time, strata, n.risk)) %>%
+      filter(time == 1) %>%
+      mutate(
+        time = if_else(time == 1, 0, time),
+        n.risk = if_else(time == 0, 32653, n.risk))
+    
+    dat_times <- bind_rows(lapply(x_breaks, \(y){ #for each timepoint y (in the vector of x_breaks) #we take the closest value
+      dat_row <- dat_stratum %>%
+        filter(time <= y) %>%
+        slice_max(time, n = 1) %>%
+        mutate(time = y)
+      
+      return(dat_row)
+    }))
+    
+    dat_all <- bind_rows(dat_spine, dat_times)
+    return(dat_all)
+  }))
+  return(dat_rtab)
+}
