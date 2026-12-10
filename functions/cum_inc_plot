@@ -1,0 +1,49 @@
+#function to get cumulative incidence plot
+cum_inc_plot <- function(data, title = "Cumulative incidence of all-cause mortality", hdf_label = "any HDF initation strategy"){
+
+
+plot_mort_conv <- ggplot(data, aes(x = time_month, y = cum_inc, colour = strata, ymin = lower_cum, ymax = upper_cum, linetype = strata)) +
+  geom_stepribbon(alpha = 0.2, colour = NA)+ geom_step(linewidth = 0.8) + #with colour NA we specify we dont want lines around the conficence interval
+  scale_y_continuous(limits = c(0, 1), labels = function(x) paste0(x * 100, "%")) +
+  scale_x_continuous(limits = c(0,60), breaks = time_scale)+
+  # Define colours
+  scale_colour_manual(
+    name = "Treatment strategy",
+    values = c(
+      "treatment_clone=hdf" = "#fe6100",
+      "treatment_clone=hd" = "#648fff"
+    ),
+    labels = c(
+      "treatment_clone=hdf" = hdf_label,
+      "treatment_clone=hd" = "any HD initiation strategy"
+    )
+  ) +
+  
+  # Define linetypes and combine legend
+  scale_linetype_manual(
+    name = "Treatment strategy",
+    values = c(
+      "treatment_clone=hdf" = "solid",
+      "treatment_clone=hd" = "dashed"
+    ),
+    labels = c(
+      "treatment_clone=hdf" = hdf_label,
+      "treatment_clone=hd" = "any HD initiation strategy"
+    )
+  ) +
+  
+  labs(
+    x = "Time (months)",
+    y = "Cumulative incidence",
+    title = title
+  ) +
+  
+  theme_classic() +
+  
+  theme(
+    legend.position = c(0.7,0.9),
+    axis.title.y = element_text(margin = margin(r = 5))#get axis title closer to yaxis itself
+  )
+
+return(plot_mort_conv)
+}
