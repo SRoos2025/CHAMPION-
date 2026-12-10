@@ -1,6 +1,6 @@
 #analysis script
 #by S. Roos
-#last updated on 04-12-2026
+#last updated on 10-12-2026
 #we use the data with both clones and only imputed data ranging from .imp 1 to .imp 10, including all types of weights as created in 12-v2-ipcw
 #0. set up----
 ##load packages----
@@ -12,11 +12,14 @@ pacman::p_load( "rio", #load data
                 "ggplot2", #for plotting
                 "ggh4x",
                 "survival",
+                "survminer",
                 "coxme",
                 "ggsurvfit",
                 "patchwork",
-                "VGAM"#to use cloglog to do complementary log log transfomration for survival probabilities and pool them
-)
+                "VGAM",#to use cloglog to do complementary log log transfomration for survival probabilities and pool them
+                "pammtools",
+                "patchwork"
+                )
 
 
 ##define path to save any output to, and path import to import data
@@ -36,10 +39,6 @@ load(paste0(path, "data_ps_hosp_high.Rdata")) # load data with weights for all-c
 load(paste0(path, "high_volume_unhosp.Rdata")) #load data without weights for all-cause hospitalization for high volume
 
 #1.0 mortality all-cause for normal HDF strategy----
-#COx with combined weights of informative censoring and artificial censoring and stabilized with marginal probability
-#note we do not have country as a cluster effect yet need to check how to do this
-#this is also without bootstrap sampling so confidence interval cannot be trusted, only the estimate
-bootstrap_mort(data = data_unweighted, b = 100, path = "...")
 
 #get original hazard ratio from original weighted data in data_ps
 #first set cox mort boot to unique id instead of boot_unique_id
@@ -49,17 +48,21 @@ mean(do.call("c", lapply(1:10, \(x){
 
 #true estimate for four years
 #repeat for 4 years (1461 days)
-outcome_four <- cox_restrict_mort(data = data_ps, days = 1461, ipcw = "ipcw_inf_art_cumprod") # is 4 year all cause mortality hazard for normal HDF strategy
+outcome_four <- cox_restrict_mort(data = data_ps, days = 1461, ipcw = "ipcw_inf_art_cumprod") 
 #true estimate for three years
 #repeat for 3 years (1096 days)
-outcome_three <-cox_restrict_mort(data = data_ps, days = 1096, ipcw = "ipcw_inf_art_cumprod") # is 3 year all cause mortality hazard for normal HDF strategy
+outcome_three <-cox_restrict_mort(data = data_ps, days = 1096, ipcw = "ipcw_inf_art_cumprod") 
 
 #true estimate for two years
-outcome_two <- cox_restrict_mort(data = data_ps, days = 731, ipcw = "ipcw_inf_art_cumprod") # is 2 year all cause mortality hazard for normal HDF strategy
+outcome_two <- cox_restrict_mort(data = data_ps, days = 731, ipcw = "ipcw_inf_art_cumprod") 
 
 #true estimate for one years
 #repeat for 1 year
-outcome_one <- cox_restrict_mort(data = data_ps, days = 365, ipcw = "ipcw_inf_art_cumprod") # is 1 year all cause mortality hazard for normal HDF strategy
+outcome_one <- cox_restrict_mort(data = data_ps, days = 365, ipcw = "ipcw_inf_art_cumprod") 
+
+#get confidence intervals with bootstrapping----
+#COx with combined weights of informative censoring and artificial censoring and stabilized with marginal probability
+bootstrap_mort(data = data_unweighted, b = 100, path = "...")
 
 #get confidence intervals
 five_year <- extract_hr(hr_pos = 2, path ="...")
@@ -77,50 +80,102 @@ conf_int <- extract_conf_int(two_year)
 one_year <- extract_hr(hr_pos = 6, path ="...")
 conf_int <- extract_conf_int(one_year)
 
-#get true survival curves for each of the imputations in the original weighted data
+#get true survival curves for each of the imputations in the original weighted data----
 true_fits <- lapply(1:10, \(x){
   fit_curve <- survfit(Surv(t_start, t_stop, death_outcome) ~ treatment_clone,
                        data = filter(data_ps, .imp == x),
                        weights = ipcw_inf_art_cumprod)
 })
 
+#we use unweighted data to get the censor events
+#these have to be whole numbers but in the weighted procedure they are not
+unweight_fits <- lapply(1:10, \(x){
+  fit_curve <- survfit(Surv(t_start, t_stop, death_outcome) ~ treatment_clone,
+                       data = filter(data_ps, .imp == x))
+})
+
 #calculate the true RMST of original data
-rmst <- get_rmst(fit_tmp = true_fits) #RMST 
+rmst <- get_rmst(fit_tmp = true_fits) 
 
 #for confidence interval get quantiles from bootstraps saved in path as defined in bootstrap_mort
 conf_int <- conf_int_rmst(path = "...")
 
+#extract the legend below with events per timepoint, this is the same for each fit as censoring does not differ
+s <- summary(unweight_fits[[1]])
+options(scipen = 999) #make sure notation is not with e
+risk_table <- data.frame(
+  time = s[["time"]],
+  strata = s[["strata"]],
+  n.risk = s[["n.risk"]],
+  n.event = s[["n.event"]],
+  n.censor = s[["n.censor"]]
+)
+
+x_breaks <- c(180, 360, 540, 720, 900, 1080, 1260, 1440, 1620, 1800)#define time in days
+time_scale = c(0,6,12,18,24,30,36,42,48,54,60)#define time in months to include in final plot
+
+risk_table_plot <- dat_time_table(data = risk_table, x_breaks = x_breaks)
+
+risk_table_plot <- risk_table_plot %>%
+  mutate(time_month = time / 30)
+#plot the risk table
+plot_risk <- plot_risk_table(data = risk_table_plot, time_scale = time_scale, hdf_label = "any HDF initiation strategy")
+plot_risk #view it
+
+#make mortality plot----
+#we need the confidence interval of the survival estimates and the pooled fit of the true data
+pooled_true_fit <- get_surv_estimates(fit_tmp = true_fits)#returns dataframe containing time, strata and pooled survival estimate per timepoint over 10 imputations
+
 #get confidence intervals of fit
-#this is where we were stuck on 26 nov continue with this last function which incorporates get_surv_estimates and extract_boot_surv
 conf_int_fit <- conf_int_fit(path = "...")
+#add lower and upper limits to the true survival probabilities
+data_for_surv_plot <- left_join(pooled_true_fit, conf_int_fit, by = c("time", "strata"))
+
+#set to cumulative incidence
+data_for_surv_plot <- data_for_surv_plot %>%
+  mutate(cum_inc = 1 - surv_pooled,
+         lower_cum = 1 - upper,
+         upper_cum = 1- lower,
+         time_month = time/30)
+
+plot_mort_conv <- cum_inc_plot(data = data_for_surv_plot)
+plot_mort_conv
+#combine risk table plot with mortality plot
+plot_mort_conv_final <- free(plot_mort_conv, type = "label", side = "l") / plot_risk + #with free we specify that the title on the left of y axis does not need to be outlined the same as the risk table below
+  plot_layout(heights = c(4, 1)) #with patchwork / places one graph above the other
+#with heights we specify how much space each figure can take, survival plot can take 4 times the space of risk table
+
+plot_mort_conv_final
+ggsave("any_HDF_mort_curve.pdf", plot_mort_conv_final, width = 15, height = 8, dpi = 1200)
+
 
 #2.0 hosp all-cause for normal HDF strategy----
 #true estimate
 mean(do.call("c", lapply(1:10, \(x){
   fit <- cox_hosp_boot(filter(data_ps_hosp, .imp == x), ipcw = "combined_true_weights_cumprod")
-  return(exp(fit$coefficients[["treatment_clonehdf"]]))}))) # is 5 year all cause hospitaliazation hazard for normal HDF strategy
+  return(exp(fit$coefficients[["treatment_clonehdf"]]))})))
 
 #true estimate for four years
 #repeat for 4 years (1461 days)
-outcome_four <- cox_restrict(data = data_ps_hosp, days = 1461, ipcw = "combined_true_weights_cumprod") # for normal HDF strategy
+outcome_four <- cox_restrict(data = data_ps_hosp, days = 1461, ipcw = "combined_true_weights_cumprod") 
 
 #true estimate for three years
 #repeat for 3 years (1096 days)
-outcome_three <-cox_restrict(data = data_ps_hosp, days = 1096, ipcw = "combined_true_weights_cumprod") # is 3 year all cause hospitaliazation hazard for normal HDF strategy
+outcome_three <-cox_restrict(data = data_ps_hosp, days = 1096, ipcw = "combined_true_weights_cumprod")
 
 #true estimate for two years
-outcome_two <- cox_restrict(data = data_ps_hosp, days = 731, ipcw = "combined_true_weights_cumprod") # is 2 year all cause hospitaliazation hazard for normal HDF strategy
+outcome_two <- cox_restrict(data = data_ps_hosp, days = 731, ipcw = "combined_true_weights_cumprod") 
 
 #true estimate for one years
 #repeat for 1 year
-outcome_one <- cox_restrict(data = data_ps_hosp, days = 365, ipcw = "combined_true_weights_cumprod") # is 1 year all cause hospitaliazation hazard for normal HDF strategy
+outcome_one <- cox_restrict(data = data_ps_hosp, days = 365, ipcw = "combined_true_weights_cumprod") 
 
 #get the confidence intervals for each estimate
 #first bootstrap, so resample our original data recalculate weights and estimate and repeat 100 times
 imps <- unique(data_un_hosp$.imp)
 bootstrap_hosp(data = data_un_hosp, b = 100) #crude weigts
 
-five_year <- extract_hr(hr_pos = 2, path =...")
+five_year <- extract_hr(hr_pos = 2, path ="...")
 conf_int <- extract_conf_int(five_year)
 
 four_year <- extract_hr(hr_pos = 3, path ="...")
@@ -144,10 +199,10 @@ true_fits <- lapply(1:10, \(x){
 
 #get restricted mean survival time for time until first hosp
 #calculate the true RMST of original data
-rmst <- get_rmst(fit_tmp = true_fits) 
+rmst <- get_rmst(fit_tmp = true_fits) #RMST of HD is 1420.338 and HDF 1456.775
 
 #for confidence interval get quantiles from bootstraps saved in path as defined in bootstrap_mort
-conf_int <- conf_int_rmst(path = "...")
+conf_int <- conf_int_rmst(path = "C:/Users/z00676489/Documents/R scripts/boot_hosp_conv/")
   
 #3.0 mortality outcomes for high-convection volume----
 mean(do.call("c", lapply(1:10, \(x){
@@ -172,6 +227,7 @@ outcome_one <- cox_restrict_mort(data = data_ps_high_volume, days = 365, ipcw = 
 
 #determine confidence interval
 #capped weights
+imps <- 1:10
 bootstrap_mort_high(data = high_volume, b = 100)
 
 five_year <- extract_hr(hr_pos = 2, path = "...")
@@ -183,8 +239,12 @@ conf_int <- extract_conf_int(four_year)
 three_year <- extract_hr(hr_pos = 4, path = "...")
 conf_int <- extract_conf_int(three_year)
 
-five_year <- extract_hr(hr_pos = 2, path = "...")
-conf_int <- extract_conf_int(five_year)
+two_year <- extract_hr(hr_pos = 5, path = "...")
+conf_int <- extract_conf_int(two_year)
+
+one_year <- extract_hr(hr_pos = 6, path = "...")
+conf_int <- extract_conf_int(one_year)
+
 
 ##get true survival curves for each of the imputations in the original weighted data
 true_fits <- lapply(1:10, \(x){
@@ -194,7 +254,7 @@ true_fits <- lapply(1:10, \(x){
 })
 
 #calculate the true RMST of original data
-rmst <- get_rmst(fit_tmp = true_fits) #RMST
+rmst <- get_rmst(fit_tmp = true_fits)
 
 #for confidence interval get quantiles from bootstraps saved in path as defined in bootstrap_mort
 conf_int <- conf_int_rmst(path = "...")
@@ -208,18 +268,18 @@ mean(do.call("c", lapply(1:10, \(x){
 
 #true estimate for four years
 #repeat for 4 years (1461 days)
-outcome_four <- cox_restrict(data = data_ps_hosp_high, days = 1461, ipcw = "stab_combined_cumprod")
+outcome_four <- cox_restrict_hosp(data = data_ps_hosp_high, days = 1461, ipcw = "stab_combined_cumprod")
 
 #true estimate for three years
 #repeat for 3 years (1096 days)
-outcome_three <-cox_restrict(data = data_ps_hosp_high, days = 1096, ipcw = "stab_combined_cumprod") 
+outcome_three <-cox_restrict_hosp(data = data_ps_hosp_high, days = 1096, ipcw = "stab_combined_cumprod") 
 
 #true estimate for two years
-outcome_two <- cox_restrict(data = data_ps_hosp_high, days = 731, ipcw = "stab_combined_cumprod") 
+outcome_two <- cox_restrict_hosp(data = data_ps_hosp_high, days = 731, ipcw = "stab_combined_cumprod") 
 
 #true estimate for one years
 #repeat for 1 year
-outcome_one <- cox_restrict(data = data_ps_hosp_high, days = 365, ipcw = "stab_combined_cumprod") 
+outcome_one <- cox_restrict_hosp(data = data_ps_hosp_high, days = 365, ipcw = "stab_combined_cumprod") 
 
 
 #get the confidence intervals for each estimate
@@ -255,6 +315,10 @@ rmst <- get_rmst(fit_tmp = true_fits)
 
 #for confidence interval get quantiles from bootstraps saved in path as defined in bootstrap_mort
 conf_int <- conf_int_rmst(path = "...")
+
+
+
+
 
 
 
