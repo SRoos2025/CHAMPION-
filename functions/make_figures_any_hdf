@@ -1,0 +1,366 @@
+make_figures_any_hdf <- function(data, outcome ="cardiovasc.pdf", inf_cens = "inf_cens_cardiovasc_death") {
+  
+  #we select first imputation
+  covs <- get_covs_imp_1(data = data)
+  
+  imp_1 <- data %>%
+    filter(.imp==1)
+  
+  first_visit <- data %>%
+    filter(visit <= 7)
+  
+  #define times new roman
+  windowsFonts(
+    Times = windowsFont("Times New Roman")
+  )
+  
+#HH1.0 first the true weights---- 
+#with differences for informative censoring
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["cens_combine"]], #differences in informative censoring yes or no
+  weights  = imp_1[["combined_true_weights"]], #take the combined true weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_true_cens_",outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now for Treatment group
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["treatment_clone"]], #differences in informative censoring yes or no
+  weights  = imp_1[["combined_true_weights"]], #take the combined true weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_true_treat_",outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now overall distribution censored & uncensored
+plot <- list()
+plot[[1]] <- plot_ipcw_visit_unweighted(data = data, ps = "ps", inf_cens = inf_cens)
+
+plot[[2]] <- plot_ipcw_visit_weighted(data = data, ps = "ps", weight = "combined_true_weights")
+
+figure_1 <- wrap_plots(plot, ncol = 2) + 
+  plot_annotation(tag_levels = "A") + 
+  plot_layout(guides = "collect") & #only take one legend
+  theme(legend.position = "bottom")
+ggsave(paste0("distr_true_", outcome), figure_1, width = 16, height = 16, dpi = 1200)
+
+#artificial 
+plot_art <- list()
+plot_art[[1]]<- plot_ipcw_visit_unweighted(data = first_visit, ps = "ps_art", inf_cens = "art_cens", text_null = "No artificial censoring", text_one = "Artificial censoring")
+
+plot_art[[2]]<- plot_ipcw_visit_weighted(data = first_visit, ps = "ps_art", weight = "combined_true_weights", inf_cens = "art_cens", text_null = "No artificial censoring", text_one = "Artificial censoring")
+
+figure_1 <- wrap_plots(plot_art, ncol = 2) + 
+  plot_annotation(tag_levels = "A") +
+  plot_layout(guides = "collect") & #only take one legend
+  theme(legend.position = "bottom")
+ggsave(paste0("distr_art_true_", outcome), figure_1, width = 16, height = 16, dpi = 1200)
+
+#HH2.0 now stabilized with marginal probability----
+#with differences for informative censoring
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["cens_combine"]], #differences in informative censoring yes or no
+  weights  = imp_1[["stab_combined"]], #take the combined true weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_stab_cens_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now for Treatment group
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["treatment_clone"]], #differences in informative censoring yes or no
+  weights  = imp_1[["stab_combined"]], #take the combined true weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_stab_treat_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now overall distribution censored & uncensored
+plot <- list()
+plot[[1]] <- plot_ipcw_visit_unweighted(data = data, ps = "ps", inf_cens = inf_cens)
+
+
+plot[[2]] <- plot_ipcw_visit_weighted(data = data, ps = "ps", weight = "stab_combined")
+
+figure_1 <- wrap_plots(plot, ncol = 2) + 
+  plot_annotation(tag_levels = "A") + 
+  plot_layout(guides = "collect") & #only take one legend
+  theme(legend.position = "bottom")
+ggsave(paste0("distr_stab_", outcome), figure_1, width = 16, height = 16, dpi = 1200)
+
+#artificial
+plot_art <- list()
+plot_art[[1]]<- plot_ipcw_visit_unweighted(data = first_visit, ps = "ps_art", inf_cens = "art_cens", text_null = "No artificial censoring", text_one = "Artificial censoring")
+
+plot_art[[2]]<- plot_ipcw_visit_weighted(data = first_visit, ps = "ps_art", weight = "stab_combined", inf_cens = "art_cens", text_null = "No artificial censoring", text_one = "Artificial censoring")
+
+figure_1 <- wrap_plots(plot_art, ncol = 2) + 
+  plot_annotation(tag_levels = "A") +
+  plot_layout(guides = "collect") & #only take one legend
+  theme(legend.position = "bottom")
+ggsave(paste0("distr_art_stab_", outcome), figure_1, width = 16, height = 16, dpi = 1200)
+
+#HH3.0fixed---- 
+#with differences for informative censoring
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["cens_combine"]], #differences in informative censoring yes or no
+  weights  = imp_1[["fixed_combined"]], #take the combined true weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_fixed_cens_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now for Treatment group
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["treatment_clone"]], #differences in informative censoring yes or no
+  weights  = imp_1[["fixed_combined"]], #take the combined true weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_fixed_treat_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now overall distribution censored & uncensored
+plot <- list()
+plot[[1]] <- plot_ipcw_visit_unweighted(data = data, ps = "ps", inf_cens = inf_cens)
+
+plot[[2]] <- plot_ipcw_visit_weighted(data = data, ps = "ps", weight = "fixed_combined")
+
+figure_1 <- wrap_plots(plot, ncol = 2) + 
+  plot_annotation(tag_levels = "A") + 
+  plot_layout(guides = "collect") & #only take one legend
+  theme(legend.position = "bottom")
+ggsave(paste0("distr_fixed_", outcome), figure_1, width = 16, height = 16, dpi = 1200)
+
+#artificial
+plot_art <- list()
+plot_art[[1]]<- plot_ipcw_visit_unweighted(data = first_visit, ps = "ps_art", inf_cens = "art_cens", text_null = "No artificial censoring", text_one = "Artificial censoring")
+
+plot_art[[2]]<- plot_ipcw_visit_weighted(data = first_visit, ps = "ps_art", weight = "fixed_combined", inf_cens = "art_cens", text_null = "No artificial censoring", text_one = "Artificial censoring")
+
+figure_1 <- wrap_plots(plot_art, ncol = 2) + 
+  plot_annotation(tag_levels = "A") +
+  plot_layout(guides = "collect") & #only take one legend
+  theme(legend.position = "bottom")
+ggsave(paste0("distr_art_fixed_", outcome), figure_1, width = 16, height = 16, dpi = 1200)
+
+#HH4.0 pool across visits----
+#with differences for informative censoring
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["cens_combine"]], #differences in informative censoring yes or no
+  weights  = imp_1[["combine_pool_visits"]], #take the combined pooled weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_pool_cens_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now for Treatment group
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["treatment_clone"]], #differences in informative censoring yes or no
+  weights  = imp_1[["combine_pool_visits"]], #take the combined true weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_pool_treat_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now overall distribution censored & uncensored
+plot <- list()
+plot[[1]] <- plot_ipcw_visit_unweighted(data = data, ps = "ps_pool", inf_cens = inf_cens)
+
+plot[[2]] <- plot_ipcw_visit_weighted(data = data, ps = "ps_pool", weight = "combine_pool_visits")
+
+figure_1 <- wrap_plots(plot, ncol = 1) + 
+  plot_annotation(tag_levels = "A") +
+  plot_layout(guides = "collect") & #only take one legend
+  theme(legend.position = "bottom")
+ggsave(paste0("distr_pool_", outcome), figure_1, width = 16, height = 16, dpi = 1200)
+
+#HH5.0 combine inf and art cens----
+#with differences for combined censoring
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["cens_combine"]], #differences in any censoring yes or no
+  weights  = imp_1[["ipcw_inf_art"]], #take the combined pooled weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_combine_cens_inf_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now for Treatment group
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["treatment_clone"]], #differences in informative censoring yes or no
+  weights  = imp_1[["ipcw_inf_art"]], #take the combined true weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_combine_treat_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now overall distribution censored & uncensored
+plot <- list()
+plot[[1]] <- plot_ipcw_visit_unweighted(data = data, ps = "prop_score_comb", inf_cens = "cens_combine",  text_null = "No censoring", text_one = "Informative or Artificial censoring")
+
+plot[[2]] <- plot_ipcw_visit_weighted(data = data, ps = "prop_score_comb", weight = "ipcw_inf_art", inf_cens = "cens_combine",  text_null = "No censoring", text_one = "Informative or Artificial censoring")
+
+figure_1 <- wrap_plots(plot, ncol = 2) + 
+  plot_annotation(tag_levels = "A") + 
+  plot_layout(guides = "collect") & #only take one legend
+  theme(legend.position = "bottom")
+ggsave(paste0("distr_combine_", outcome), figure_1, width = 16, height = 16, dpi = 1200)
+
+#HH6.0 combine inf and art cens AND each visit----
+#with differences for combined censoring
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["cens_combine"]], #differences in any censoring yes or no
+  weights  = imp_1[["ipcw_inf_art_all_visit"]], #take the combined pooled weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_combine_all_visit_cens_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now for Treatment group
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["treatment_clone"]], #differences in informative censoring yes or no
+  weights  = imp_1[["ipcw_inf_art_all_visit"]], #take the combined true weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_combine_all_visits_treat_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now overall distribution censored & uncensored
+plot <- list()
+plot[[1]] <- plot_ipcw_visit_unweighted(data = data, ps = "prop_score_comb_all", inf_cens = "cens_combine", text_null = "No censoring", text_one = "Informative or Artificial censoring")
+
+plot[[2]] <- plot_ipcw_visit_weighted(data = data, ps = "prop_score_comb_all", weight = "ipcw_inf_art_all_visit", inf_cens = "cens_combine", text_null = "No censoring", text_one = "Informative or Artificial censoring")
+
+figure_1 <- wrap_plots(plot, ncol = 2) + 
+  plot_annotation(tag_levels = "A") +
+  plot_layout(guides = "collect") & #only take one legend
+  theme(legend.position = "bottom")
+ggsave(paste0("distr_combine_all_", outcome), figure_1, width = 16, height = 16, dpi = 1200)
+
+#A7.0 capped weights----
+#with differences for informative censoring
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["cens_combine"]], #differences in informative censoring yes or no
+  weights  = imp_1[["ipcw_cap"]], #take the combined true weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_cap_cens_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now for Treatment group
+bal <- bal.tab(
+  covs,
+  treat    = imp_1[["treatment_clone"]], #differences in informative censoring yes or no
+  weights  = imp_1[["ipcw_cap"]], #take the combined true weights
+  cluster  = imp_1[["visit"]],     # do balance checks per vist
+  which.cluster = .all,     # show all visits
+  binary = "std", #also show standardized mean differences for categorical variables
+  un = TRUE #show unbalanced and balanced
+)
+
+plot <- love_plot(data = bal)
+
+ggsave(paste0("plot_cap_treat_", outcome), plot, width = 19, height = 22, dpi = 1200)
+
+#now overall distribution censored & uncensored
+plot <- list()
+plot[[1]] <- plot_ipcw_visit_unweighted(data = data, ps = "ps", inf_cens = inf_cens)
+
+plot[[2]] <- plot_ipcw_visit_weighted(data = data, ps = "ps", weight = "ipcw_cap")
+
+figure_1 <- wrap_plots(plot, ncol = 2) + 
+  plot_annotation(tag_levels = "A") +
+  plot_layout(guides = "collect") & #only take one legend
+  theme(legend.position = "bottom")
+ggsave(paste0("distr_cap_", outcome), figure_1, width = 16, height = 16, dpi = 1200)
+
+plot <- list()
+plot[[1]] <- plot_ipcw_visit_unweighted(data = data, ps = "ps_art", inf_cens = "art_cens", text_null = "No artificial censoring", text_one = "Artificial censoring")
+
+plot[[2]] <- plot_ipcw_visit_weighted(data = data, ps = "ps_art", weight = "ipcw_cap")
+
+figure_1 <- wrap_plots(plot, ncol = 2) + 
+  plot_annotation(tag_levels = "A") +
+  plot_layout(guides = "collect") & #only take one legend
+  theme(legend.position = "bottom")
+ggsave(paste0("distr_art_cap_", outcome), figure_1, width = 16, height = 16, dpi = 1200)
+
+}
