@@ -3,6 +3,6 @@ cox_restrict_mort <- function(data, days = 1096, ipcw = "combined_true_weights_c
   
   data <- restrict_years(data = data, days = days)
   mean(do.call("c", lapply(1:10, \(x){
-    fit <- cox_mort_boot(filter(data, .imp == x), ipcw = ipcw)
+    fit <- cox_mort_boot(filter(data, .imp == x), ipcw = ipcw, outcome ="death_outcome) ~", ident = "unique_id")
     return(exp(fit$coefficients[["treatment_clonehdf"]]))})))
 }
