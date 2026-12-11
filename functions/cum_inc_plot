@@ -3,7 +3,7 @@ cum_inc_plot <- function(data, title = "Cumulative incidence of all-cause mortal
 
 
 plot_mort_conv <- ggplot(data, aes(x = time_month, y = cum_inc, colour = strata, ymin = lower_cum, ymax = upper_cum, linetype = strata)) +
-  geom_stepribbon(alpha = 0.2, colour = NA)+ geom_step(linewidth = 0.8) + #with colour NA we specify we dont want lines around the conficence interval
+  geom_stepribbon(aes(fill = strata), alpha = 0.2, colour = NA, show.legend = FALSE)+ geom_step(linewidth = 0.8) + #with colour NA we specify we dont want lines around the conficence interval
   scale_y_continuous(limits = c(0, 1), labels = function(x) paste0(x * 100, "%")) +
   scale_x_continuous(limits = c(0,60), breaks = time_scale)+
   # Define colours
@@ -18,6 +18,12 @@ plot_mort_conv <- ggplot(data, aes(x = time_month, y = cum_inc, colour = strata,
       "treatment_clone=hd" = "any HD initiation strategy"
     )
   ) +
+  scale_fill_manual(
+    values = c(
+      "treatment_clone=hdf" = "#fe6100",
+      "treatment_clone=hd" = "#648fff"
+    )
+  )+
   
   # Define linetypes and combine legend
   scale_linetype_manual(
