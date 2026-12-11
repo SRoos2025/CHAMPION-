@@ -1,0 +1,8 @@
+#repeat cox model for true sample estimate with restricted years
+cox_restrict_mort <- function(data, days = 1096, ipcw = "combined_true_weights_cumprod", outcome = "death_outcome) ~", ident = "unique_id") {
+  
+  data <- restrict_years(data = data, days = days)
+  mean(do.call("c", lapply(1:10, \(x){
+    fit <- cox_mort_boot(filter(data, .imp == x), ipcw = ipcw)
+    return(exp(fit$coefficients[["treatment_clonehdf"]]))})))
+}
